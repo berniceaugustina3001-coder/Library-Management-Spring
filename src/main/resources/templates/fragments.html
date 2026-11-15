@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav class="topbar" th:fragment="nav(active)">
+    <a class="brand" th:href="@{/}"><i class="bi bi-book-half"></i> Library</a>
+    <div class="nav-links">
+        <a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'"><i class="bi bi-house"></i> Home</a>
+        <a th:href="@{/books}" th:classappend="${active == 'books'} ? 'active'"><i class="bi bi-journal-bookmark"></i> Books</a>
+        <a th:href="@{/members}" th:classappend="${active == 'members'} ? 'active'"><i class="bi bi-people"></i> Members</a>
+        <a th:href="@{/loans}" th:classappend="${active == 'loans'} ? 'active'"><i class="bi bi-arrow-left-right"></i> Loans</a>
+        <a th:if="${isAdmin}" th:href="@{/staff}" th:classappend="${active == 'staff'} ? 'active'"><i class="bi bi-shield-lock"></i> Staff</a>
+    </div>
+    <span class="who" th:if="${currentUser}" th:text="'Signed in as ' + ${currentUser}"></span>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn-outline light"><i class="bi bi-box-arrow-right"></i> Log out</button>
+    </form>
+</nav>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff accounts</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments :: nav('staff')}"></nav>
+
+<main class="container">
+    <h1 class="page-title"><i class="bi bi-shield-lock"></i> Staff accounts</h1>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert info" th:if="${message}" th:text="${message}"></div>
+
+    <div class="card">
+        <h2><i class="bi bi-person-plus"></i> Add a staff member</h2>
+        <form th:action="@{/staff}" method="post" class="form-row">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password (8+ characters)" minlength="8" required>
+            <select name="role">
+                <option value="LIBRARIAN">Librarian</option>
+                <option value="ADMIN">Admin</option>
+            </select>
+            <button type="submit"><i class="bi bi-plus-lg"></i> Add staff</button>
+        </form>
+        <p class="hint">Passwords are stored hashed, never as plain text.</p>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Username</th><th>Role</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="person : ${staffList}">
+                    <td th:text="${person.username}"></td>
+                    <td>
+                        <span class="badge role-admin" th:if="${person.role == 'ADMIN'}">Admin</span>
+                        <span class="badge role-lib" th:unless="${person.role == 'ADMIN'}">Librarian</span>
+                    </td>
+                    <td>
+                        <span class="muted" th:if="${person.username == currentUser}">This is you</span>
+                        <th:block th:unless="${person.username == currentUser}">
+                            <form class="reset" th:action="@{/staff/{id}/reset-password(id=${person.id})}" method="post">
+                                <input class="inline-pw" type="password" name="password" placeholder="New password" minlength="8" required>
+                                <button type="submit" class="btn-outline btn-sm"><i class="bi bi-key"></i> Reset</button>
+                            </form>
+                            <form th:action="@{/staff/{id}/delete(id=${person.id})}" method="post"
+                                  onsubmit="return confirm('Remove this staff member?')">
+                                <button type="submit" class="btn-danger btn-sm"><i class="bi bi-trash"></i> Remove</button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
