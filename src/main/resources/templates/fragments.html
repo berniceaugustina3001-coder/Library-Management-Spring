@@ -15,5 +15,18 @@
         <button type="submit" class="btn-outline light"><i class="bi bi-box-arrow-right"></i> Log out</button>
     </form>
 </nav>
+
+<nav class="topbar" th:fragment="memberNav(active)">
+    <a class="brand" th:href="@{/my}"><i class="bi bi-book-half"></i> Library</a>
+    <div class="nav-links">
+        <a th:href="@{/my}" th:classappend="${active == 'home'} ? 'active'"><i class="bi bi-house"></i> My dashboard</a>
+        <a th:href="@{/my/catalogue}" th:classappend="${active == 'catalogue'} ? 'active'"><i class="bi bi-journal-bookmark"></i> Catalogue</a>
+        <a th:href="@{/my/history}" th:classappend="${active == 'history'} ? 'active'"><i class="bi bi-clock-history"></i> History</a>
+    </div>
+    <span class="who" th:if="${currentUser}" th:text="'Signed in as ' + ${currentUser}"></span>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn-outline light"><i class="bi bi-box-arrow-right"></i> Log out</button>
+    </form>
+</nav>
 </body>
 </html>

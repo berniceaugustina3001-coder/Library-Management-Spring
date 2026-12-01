@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/password-toggle.js}" defer></script>
 </head>
 <body>
 <nav th:replace="~{fragments :: nav('staff')}"></nav>
@@ -24,6 +25,7 @@
             <select name="role">
                 <option value="LIBRARIAN">Librarian</option>
                 <option value="ADMIN">Admin</option>
+
             </select>
             <button type="submit"><i class="bi bi-plus-lg"></i> Add staff</button>
         </form>
@@ -41,7 +43,8 @@
                     <td th:text="${person.username}"></td>
                     <td>
                         <span class="badge role-admin" th:if="${person.role == 'ADMIN'}">Admin</span>
-                        <span class="badge role-lib" th:unless="${person.role == 'ADMIN'}">Librarian</span>
+                        <span class="badge role-lib" th:if="${person.role == 'LIBRARIAN'}">Librarian</span>
+                        <span class="badge role-lib" th:if="${person.role == 'MEMBER'}">Reader</span>
                     </td>
                     <td>
                         <span class="muted" th:if="${person.username == currentUser}">This is you</span>

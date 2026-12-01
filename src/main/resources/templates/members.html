@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/password-toggle.js}" defer></script>
 </head>
 <body>
 <nav th:replace="~{fragments :: nav('members')}"></nav>
@@ -14,6 +15,7 @@
 <main class="container">
     <h1 class="page-title"><i class="bi bi-people"></i> Members</h1>
     <div class="alert error" th:if="${error}" th:text="${error}"></div>
+    <div class="alert info" th:if="${message}" th:text="${message}"></div>
 
     <div class="card" th:if="${editMember != null}">
         <h2><i class="bi bi-pencil"></i> Edit member</h2>
@@ -23,6 +25,31 @@
             <button type="submit"><i class="bi bi-check-lg"></i> Save</button>
             <a class="btn btn-outline" th:href="@{/members}">Cancel</a>
         </form>
+    </div>
+
+    <div class="card" th:if="${loginMember != null}">
+        <h2 th:if="${loginUsername == null}"><i class="bi bi-key"></i> Create a login for <span th:text="${loginMember.name}"></span></h2>
+        <h2 th:if="${loginUsername != null}"><i class="bi bi-key"></i> Reset password for <span th:text="${loginMember.name}"></span> (<span th:text="${loginUsername}"></span>)</h2>
+
+        <form th:if="${loginUsername == null}" th:action="@{/members/{id}/login(id=${loginMember.id})}" method="post" class="form-row">
+            <input type="text" name="username" placeholder="Username (lowercase)" minlength="3" maxlength="30" autocomplete="off" required>
+            <input type="password" name="password" placeholder="Temporary password (8+ characters)" minlength="8" maxlength="72" autocomplete="new-password" required>
+            <button type="submit"><i class="bi bi-check-lg"></i> Create login</button>
+            <a class="btn btn-outline" th:href="@{/members}">Cancel</a>
+        </form>
+
+        <form th:if="${loginUsername != null}" th:action="@{/members/{id}/login/reset(id=${loginMember.id})}" method="post" class="form-row">
+            <input type="text" name="password" placeholder="New temporary password (8+ characters)" minlength="8" maxlength="72" autocomplete="off" required>
+            <button type="submit"><i class="bi bi-check-lg"></i> Set password</button>
+            <a class="btn btn-outline" th:href="@{/members}">Cancel</a>
+        </form>
+
+        <form th:if="${loginUsername != null}" th:action="@{/members/{id}/login/delete(id=${loginMember.id})}" method="post"
+              onsubmit="return confirm('Remove this login? The reader will no longer be able to sign in.')" style="margin-top:12px">
+            <button type="submit" class="btn-danger btn-sm"><i class="bi bi-person-x"></i> Remove login</button>
+        </form>
+
+        <p class="hint">Click the eye to check the password before you give it to the reader.</p>
     </div>
 
     <div class="card">
@@ -38,17 +65,26 @@
         <div class="table-wrap">
             <table>
                 <thead>
-                <tr><th>Name</th><th>Email</th><th>Books out</th><th>Actions</th></tr>
+                <tr><th>Name</th><th>Email</th><th>Books out</th><th>Login</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
-                <tr th:if="${#lists.isEmpty(members)}"><td colspan="4" class="empty">No members yet.</td></tr>
+                <tr th:if="${#lists.isEmpty(members)}"><td colspan="5" class="empty">No members yet.</td></tr>
                 <tr th:each="member : ${members}"
-                    th:classappend="${editMember != null and editMember.id == member.id} ? 'editing'">
+                    th:classappend="${(editMember != null and editMember.id == member.id) or (loginMember != null and loginMember.id == member.id)} ? 'editing'">
                     <td th:text="${member.name}"></td>
                     <td th:text="${member.email}"></td>
                     <td th:text="${loanCounts.get(member.id)}"></td>
                     <td>
+                        <th:block th:if="${logins.containsKey(member.id)}">
+                            <span class="badge ok">Has login</span>
+                            <span class="muted" th:text="${logins.get(member.id)}"></span>
+                        </th:block>
+                        <span class="badge none" th:unless="${logins.containsKey(member.id)}">No login</span>
+                    </td>
+                    <td>
                         <a class="btn btn-outline btn-sm" th:href="@{/members(edit=${member.id})}"><i class="bi bi-pencil"></i> Edit</a>
+                        <a class="btn btn-outline btn-sm" th:if="${logins.containsKey(member.id)}" th:href="@{/members(login=${member.id})}"><i class="bi bi-key"></i> Reset password</a>
+                        <a class="btn btn-sm" th:unless="${logins.containsKey(member.id)}" th:href="@{/members(login=${member.id})}"><i class="bi bi-person-plus"></i> Create login</a>
                         <form th:action="@{/members/{id}/delete(id=${member.id})}" method="post"
                               onsubmit="return confirm('Delete this member?')">
                             <button type="submit" class="btn-danger btn-sm"><i class="bi bi-trash"></i> Delete</button>

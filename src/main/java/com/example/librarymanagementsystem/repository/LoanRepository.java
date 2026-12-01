@@ -10,8 +10,10 @@ public interface LoanRepository extends JpaRepository<Loan, Long> {
     List<Loan> findByReturnDateIsNull();
     List<Loan> findByReturnDateIsNotNull();
     long countByReturnDateIsNull();
-    long countByMemberIdAndReturnDateIsNull(Long memberId);
     List<Loan> findByReturnDateIsNullAndDueDateBefore(LocalDate date);
+    long countByMemberIdAndReturnDateIsNull(Long memberId);
+    List<Loan> findByMemberIdAndReturnDateIsNull(Long memberId);
+    List<Loan> findByMemberIdAndReturnDateIsNotNullOrderByReturnDateDesc(Long memberId);
     boolean existsByBookId(Long bookId);
     boolean existsByMemberId(Long memberId);
 }

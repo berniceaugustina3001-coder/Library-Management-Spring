@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/staff")
 public class StaffController {
@@ -27,7 +29,7 @@ public class StaffController {
 
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("staffList", staffRepository.findAll());
+        model.addAttribute("staffList", staffRepository.findByRoleIn(List.of("ADMIN", "LIBRARIAN")));
         return "staff";
     }
 
@@ -37,11 +39,11 @@ public class StaffController {
                       @RequestParam String role,
                       RedirectAttributes redirect) {
         String name = username.trim();
-        if (name.isEmpty() || password.length() < 8) {
-            redirect.addFlashAttribute("error", "Enter a username and a password of at least 8 characters.");
+        if (name.isEmpty() || password.length() < 8 || password.length() > 72) {
+            redirect.addFlashAttribute("error", "Enter a username and a password of 8 to 72 characters.");
         } else if (!role.equals("ADMIN") && !role.equals("LIBRARIAN")) {
             redirect.addFlashAttribute("error", "Choose a valid role.");
-        } else if (staffRepository.existsByUsername(name)) {
+        } else if (staffRepository.existsByUsernameIgnoreCase(name)) {
             redirect.addFlashAttribute("error", "That username is already taken.");
         } else {
             staffRepository.save(new Staff(name, passwordEncoder.encode(password), role));
@@ -55,8 +57,10 @@ public class StaffController {
                                 @RequestParam String password,
                                 RedirectAttributes redirect) {
         Staff staff = staffRepository.findById(id).orElseThrow();
-        if (password.length() < 8) {
-            redirect.addFlashAttribute("error", "The new password needs at least 8 characters.");
+        if (staff.getRole().equals("MEMBER")) {
+            redirect.addFlashAttribute("error", "Manage readers from the Members page.");
+        } else if (password.length() < 8 || password.length() > 72) {
+            redirect.addFlashAttribute("error", "The new password needs 8 to 72 characters.");
         } else {
             staff.setPasswordHash(passwordEncoder.encode(password));
             staffRepository.save(staff);
@@ -70,7 +74,9 @@ public class StaffController {
                          Authentication authentication,
                          RedirectAttributes redirect) {
         Staff staff = staffRepository.findById(id).orElseThrow();
-        if (staff.getUsername().equals(authentication.getName())) {
+        if (staff.getRole().equals("MEMBER")) {
+            redirect.addFlashAttribute("error", "Manage readers from the Members page.");
+        } else if (staff.getUsername().equals(authentication.getName())) {
             redirect.addFlashAttribute("error", "You can't remove your own account.");
         } else {
             staffRepository.delete(staff);

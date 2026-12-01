@@ -43,7 +43,9 @@ public class Loan {
         LocalDate end = (returnDate != null) ? returnDate : LocalDate.now();
         return Math.max(0, ChronoUnit.DAYS.between(dueDate, end));
     }
-
+    public long getDaysUntilDue() {
+        return ChronoUnit.DAYS.between(LocalDate.now(), dueDate);
+    }
     public BigDecimal getFine() {
         return FINE_PER_DAY.multiply(BigDecimal.valueOf(getDaysOverdue()));
     }

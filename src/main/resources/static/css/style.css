@@ -141,3 +141,14 @@ tbody tr:hover, tr:hover > td { background: #fffaf0; }
 .muted { color: var(--muted); }
 .inline-pw { min-width: 150px; padding: 6px 10px; }
 td form.reset { display: inline-flex; gap: 6px; margin-right: 6px; }
+.badge.none { background: #f0f1f3; color: #6b6f7a; }
+.stat.static { cursor: default; }
+.stat.static:hover { transform: none; }
+.stat.soon .icon { background: var(--warn-bg); color: var(--warn); }
+.stat.fines .icon { background: #f6e4ea; color: var(--primary); }
+.pw-wrap { position: relative; display: inline-flex; align-items: center; }
+.pw-wrap input { padding-right: 42px; }
+.login-body .pw-wrap { display: flex; width: 100%; }
+.pw-wrap .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: auto; margin: 0;
+  padding: 4px 8px; background: transparent; color: var(--muted); border: 0; border-radius: 8px; font-size: 1.1rem; }
+.pw-wrap .pw-toggle:hover { background: transparent; color: var(--primary); }

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My history</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav th:replace="~{fragments :: memberNav('history')}"></nav>
+
+<main class="container">
+    <h1 class="page-title"><i class="bi bi-clock-history"></i> My history</h1>
+    <div class="alert info" th:if="${noMember}">Your login isn't linked to a member record yet. Please ask the library staff.</div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Book</th><th>Borrowed</th><th>Returned</th><th>Fine</th></tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(returnedLoans)}"><td colspan="4" class="empty">You haven't returned any books yet.</td></tr>
+                <tr th:each="loan : ${returnedLoans}">
+                    <td th:text="${loan.book.title}"></td>
+                    <td th:text="${loan.loanDate}"></td>
+                    <td th:text="${loan.returnDate}"></td>
+                    <td th:text="${loan.fine}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>
